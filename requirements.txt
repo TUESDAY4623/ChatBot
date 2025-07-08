@@ -1,0 +1,5 @@
+flask
+scikit-learn
+nltk
+flask-cors 
+openai 
