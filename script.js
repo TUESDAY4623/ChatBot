@@ -100,24 +100,37 @@ function addMessage(text, sender) {
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
+let conversationHistory = [];
+let pending = false;
+
 function sendMessage() {
   const text = userInput.value.trim();
-  if (!text) return;
+  if (!text || pending) return;
+  pending = true;
   addMessage(text, 'user');
   userInput.value = '';
   addMessage('Typing...', 'bot');
-  fetch('http://localhost:5000/chat', {
+  fetch('/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: text })
+    body: JSON.stringify({ message: text, history: conversationHistory })
   })
-  .then(res => res.json())
-  .then(data => {
-    // Remove 'Typing...'
-    chatBox.removeChild(chatBox.lastChild);
-    // Typing effect
-    typeBotMessage(data.response);
-  });
+  .then(res => res.json().then(data => ({ ok: res.ok, data })))
+  .then(({ ok, data }) => {
+    if (ok && data.response) {
+      chatBox.removeChild(chatBox.lastChild);
+      conversationHistory.push({ role: 'user', content: text });
+      conversationHistory.push({ role: 'assistant', content: data.response });
+      if (conversationHistory.length > 24) conversationHistory = conversationHistory.slice(-24);
+      typeBotMessage(data.response);
+    } else {
+      typeBotMessage('Error: ' + (data.error || 'server unavailable'));
+    }
+  })
+  .catch(() => {
+    typeBotMessage('Cannot reach the backend. Start it with: python app.py');
+  })
+  .finally(() => { pending = false; });
 }
 
 function typeBotMessage(text) {

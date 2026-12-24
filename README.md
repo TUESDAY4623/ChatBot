@@ -36,8 +36,10 @@ Or, edit `app.py` and directly paste your key (not recommended for production).
 python app.py
 ```
 
-### 4. Run Frontend
-Just open `index.html` in your browser.
+### 4. Open the App
+Open **http://localhost:5000** in your browser (the backend serves the frontend).
+
+No API key? The bot still works in **offline mode** with a small built-in brain.
 
 ---
 
